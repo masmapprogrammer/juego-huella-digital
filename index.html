@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misión Digital: Detectives de la Huella Digital</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            background: #f8f9fa;
+            padding: 20px;
+            border-bottom: 3px solid #e0e0e0;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-item .label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .score-item .value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .welcome-screen, .mission-screen, .result-screen, .final-screen {
+            display: none;
+        }
+
+        .welcome-screen.active, .mission-screen.active, .result-screen.active, .final-screen.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-text {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .welcome-text h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .welcome-text p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .mission-card {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .mission-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .mission-card .scenario {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            color: #444;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .choice-btn {
+            background: white;
+            border: 3px solid #667eea;
+            padding: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            font-size: 1em;
+            color: #333;
+            position: relative;
+        }
+
+        .choice-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateX(10px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .choice-btn:before {
+            content: "→";
+            position: absolute;
+            right: 20px;
+            font-size: 1.5em;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .choice-btn:hover:before {
+            opacity: 1;
+        }
+
+        .feedback {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 25px;
+            border-left: 5px solid #28a745;
+        }
+
+        .feedback.warning {
+            border-left-color: #ffc107;
+        }
+
+        .feedback.danger {
+            border-left-color: #dc3545;
+        }
+
+        .feedback h4 {
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .feedback p {
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-block;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-center {
+            text-align: center;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 10px;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.5s;
+        }
+
+        .mission-number {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .final-score {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .final-score .big-number {
+            font-size: 4em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.3em;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(240, 147, 251, 0.4);
+        }
+
+        .tips-list {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .tips-list h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .tips-list ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .tips-list li {
+            padding: 12px 0;
+            padding-left: 30px;
+            position: relative;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .tips-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1.3em;
+        }
+
+        .emoji {
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+
+        .resources {
+            background: #e3f2fd;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 25px;
+        }
+
+        .resources h4 {
+            color: #1976d2;
+            margin-bottom: 15px;
+        }
+
+        .resources a {
+            color: #1976d2;
+            text-decoration: none;
+            display: block;
+            padding: 8px 0;
+            transition: all 0.3s;
+        }
+
+        .resources a:hover {
+            color: #0d47a1;
+            padding-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🕵️ Misión Digital: Detectives de la Huella Digital</h1>
+            <p>Conviértete en un detective digital y aprende a proteger tu identidad online</p>
+        </div>
+
+        <div class="score-board">
+            <div class="score-item">
+                <div class="label">Misión Actual</div>
+                <div class="value" id="currentMission">1</div>
+            </div>
+            <div class="score-item">
+                <div class="label">Puntos</div>
+                <div class="value" id="totalPoints">0</div>
+            </div>
+            <div class="score-item">
+                <div class="label">Decisiones Acertadas</div>
+                <div class="value" id="goodDecisions">0</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Pantalla de Bienvenida -->
+            <div class="welcome-screen active">
+                <div class="welcome-text">
+                    <h2>¡Bienvenidos, Detectives Digitales! 🔍</h2>
+                    <p>Cada día dejamos rastros en internet: fotos, comentarios, likes, búsquedas... Todo esto forma nuestra <strong>HUELLA DIGITAL</strong>.</p>
+                    <p>En este juego, enfrentarán 5 misiones donde deberán ayudar a diferentes personas a tomar decisiones inteligentes sobre su presencia online.</p>
+                    <p><strong>¿Están listos para convertirse en expertos en ciudadanía digital?</strong></p>
+                </div>
+
+                <div class="tips-list">
+                    <h4>📋 Cómo jugar:</h4>
+                    <ul>
+                        <li>Lean cada situación con atención</li>
+                        <li>Analicen las opciones en grupo</li>
+                        <li>Elijan la decisión más segura y responsable</li>
+                        <li>Reciban feedback inmediato y aprendan de cada caso</li>
+                        <li>Acumulen puntos tomando buenas decisiones</li>
+                    </ul>
+                </div>
+
+                <div class="btn-center">
+                    <button class="btn" onclick="startGame()">Comenzar las Misiones</button>
+                </div>
+            </div>
+
+            <!-- Pantalla de Misión -->
+            <div class="mission-screen">
+                <div class="mission-number">Misión <span id="missionNum">1</span> de 5</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar" style="width: 20%"></div>
+                </div>
+
+                <div class="mission-card">
+                    <h3 id="missionTitle"></h3>
+                    <div class="scenario" id="missionScenario"></div>
+                    <div class="choices" id="choicesContainer"></div>
+                </div>
+            </div>
+
+            <!-- Pantalla de Resultado -->
+            <div class="result-screen">
+                <div id="feedbackContainer"></div>
+                <div class="btn-center">
+                    <button class="btn" onclick="nextMission()">Continuar a la Siguiente Misión</button>
+                </div>
+            </div>
+
+            <!-- Pantalla Final -->
+            <div class="final-screen">
+                <div class="final-score">
+                    <h2>🎉 ¡Misión Completada! 🎉</h2>
+                    <div class="big-number" id="finalPoints">0</div>
+                    <p style="font-size: 1.2em; color: #666;">puntos totales</p>
+                    <div class="badge" id="badgeText"></div>
+                </div>
+
+                <div class="tips-list">
+                    <h4>🌟 Lo que aprendieron hoy:</h4>
+                    <ul>
+                        <li>La huella digital es permanente: lo que publicas, permanece</li>
+                        <li>Piensen antes de compartir: ¿querrían que esto fuera público siempre?</li>
+                        <li>Protejan su privacidad: configuren bien sus redes sociales</li>
+                        <li>Respeten a los demás: no compartan información de otros sin permiso</li>
+                        <li>Construyan una reputación digital positiva</li>
+                    </ul>
+                </div>
+
+                <div class="resources">
+                    <h4>📚 Recursos para seguir aprendiendo:</h4>
+                    <a href="https://www.argentina.gob.ar/aaip/datospersonales" target="_blank">→ Agencia de Acceso a la Información Pública (Argentina)</a>
+                    <a href="https://www.educ.ar/recursos/educacion-digital" target="_blank">→ Portal Educ.ar - Educación Digital</a>
+                    <a href="https://www.unicef.org/argentina/ciudadania-digital" target="_blank">→ UNICEF Argentina - Ciudadanía Digital</a>
+                    <a href="https://www.argentina.gob.ar/seguridadciudadana/ciberseguridad" target="_blank">→ Ministerio de Seguridad - Ciberseguridad</a>
+                    <a href="https://www.internetsegura.ar" target="_blank">→ Internet Segura Argentina</a>
+                </div>
+
+                <div class="btn-center">
+                    <button class="btn" onclick="restartGame()">Jugar Nuevamente</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const missions = [
+            {
+                title: "🤳 Caso 1: La Foto Comprometedora",
+                scenario: "Martina está en una fiesta con sus amigos. Alguien toma una foto grupal donde Martina aparece en una situación embarazosa (con cara de sueño y despeinada). Su amigo Tomás quiere subirla a Instagram y etiquetar a todos. Martina no está segura si le gusta la idea.",
+                choices: [
+                    {
+                        text: "Decirle a Tomás que está bien, total es solo una foto divertida entre amigos",
+                        points: 0,
+                        type: "danger",
+                        feedback: "❌ Decisión riesgosa. Aunque sea 'solo entre amigos', las fotos en redes sociales pueden ser compartidas, descargadas y vistas por muchas más personas de las que imaginamos. Además, esa foto quedará en tu huella digital. Siempre debes poder decidir qué imágenes tuyas se publican."
+                    },
+                    {
+                        text: "Pedirle amablemente a Tomás que no la suba o que la suba sin etiquetarla",
+                        points: 20,
+                        type: "success",
+                        feedback: "✅ ¡Excelente decisión! Tienes derecho a controlar tu imagen. Es importante comunicar tus límites. Pedir que no te etiqueten es una buena estrategia, aunque lo ideal es que tu amigo respete que no quieres que esa foto se publique. Tu reputación digital es tu responsabilidad."
+                    },
+                    {
+                        text: "No decir nada pero luego reportar la foto para que la eliminen",
+                        points: 5,
+                        type: "warning",
+                        feedback: "⚠️ Decisión poco efectiva. Es mejor hablar directamente con tu amigo primero. La comunicación abierta es clave. Reportar sin hablar puede generar conflictos innecesarios. Además, para cuando la reportes, ya puede haber sido vista y compartida por otros."
+                    }
+                ],
+                lesson: "Tu imagen es tu responsabilidad. Siempre tienes derecho a decidir qué fotos tuyas se publican en internet."
+            },
+            {
+                title: "📱 Caso 2: El Perfil Público",
+                scenario: "Lucas acaba de crear su cuenta de Instagram. Al configurar su perfil, la aplicación le pregunta si quiere que su cuenta sea pública o privada. Lucas piensa: 'Quiero tener muchos seguidores rápido' y está tentado a dejarla pública.",
+                choices: [
+                    {
+                        text: "Dejar el perfil público para conseguir más seguidores rápidamente",
+                        points: 0,
+                        type: "danger",
+                        feedback: "❌ Decisión peligrosa. Con un perfil público, CUALQUIER persona puede ver tus fotos, videos, ubicaciones y comentarios. Esto incluye personas que no conoces y que podrían usar tu información de forma inadecuada. La popularidad no vale más que tu seguridad."
+                    },
+                    {
+                        text: "Configurar el perfil como privado y aceptar solo a conocidos",
+                        points: 20,
+                        type: "success",
+                        feedback: "✅ ¡Decisión inteligente! Un perfil privado te da control sobre quién ve tu contenido. Es mejor tener menos seguidores que conoces, que miles de desconocidos viendo tu vida. Recuerda: puedes revisar regularmente tu lista de seguidores y eliminar a quien ya no conoces."
+                    },
+                    {
+                        text: "Dejarlo público pero no publicar nada muy personal",
+                        points: 10,
+                        type: "warning",
+                        feedback: "⚠️ Decisión intermedia. Aunque es bueno ser cuidadoso con lo que publicas, incluso información que parece 'no muy personal' puede usarse para construir un perfil sobre ti. Los detalles pequeños suman. Lo más seguro es mantener el perfil privado, especialmente siendo menor de edad."
+                    }
+                ],
+                lesson: "La privacidad es poder. Controla quién accede a tu información personal configurando correctamente tus redes sociales."
+            },
+            {
+                title: "💬 Caso 3: El Comentario Impulsivo",
+                scenario: "Sofía está enojada porque su profesora de matemáticas le puso una mala nota en un examen. Desde su celular, está tentada a escribir un comentario negativo sobre la profesora en un grupo de WhatsApp de la clase, diciendo cosas feas sobre ella.",
+                choices: [
+                    {
+                        text: "Escribir el comentario y desahogarse, después de todo está en un grupo privado",
+                        points: 0,
+                        type: "danger",
+                        feedback: "❌ Muy mala decisión. Nada en internet es realmente 'privado'. Cualquiera puede capturar pantalla y compartir tu mensaje. Además, los comentarios ofensivos pueden tener consecuencias graves: sanciones escolares, problemas legales (cyberbullying) y dañar tu reputación permanentemente. El enojo pasa, las capturas quedan."
+                    },
+                    {
+                        text: "Respirar profundo, no escribir nada y hablar personalmente con la profesora después",
+                        points: 20,
+                        type: "success",
+                        feedback: "✅ ¡Decisión muy madura! La regla de oro: nunca escribas algo online cuando estás enojado. Los mensajes escritos con emoción casi siempre generan problemas. Hablar cara a cara permite resolver conflictos sin dejar registro digital negativo. Tu yo del futuro te lo agradecerá."
+                    },
+                    {
+                        text: "Escribir el comentario pero borrarlo después de unos minutos",
+                        points: 3,
+                        type: "danger",
+                        feedback: "❌ Decisión equivocada. En internet, 'borrar' no significa 'eliminar'. En segundos, alguien puede capturar tu mensaje, copiarlo o compartirlo. Una vez que presionas 'enviar', pierdes el control. Además, WhatsApp guarda respaldos. Lo que se publica, permanece."
+                    }
+                ],
+                lesson: "Piensa antes de publicar. Lo que escribes en un momento de enojo puede perseguirte para siempre. Jamás publiques algo que no dirías en voz alta frente a tu familia o director."
+            },
+            {
+                title: "🎮 Caso 4: El Juego con Datos Personales",
+                scenario: "A Mateo le aparece una publicidad de un juego online gratis muy atractivo. Para empezar a jugar, el juego le pide: nombre completo, fecha de nacimiento, dirección de email, número de teléfono, y acceso a su lista de contactos para 'encontrar amigos que juegan'.",
+                choices: [
+                    {
+                        text: "Dar todos los datos solicitados para poder jugar inmediatamente",
+                        points: 0,
+                        type: "danger",
+                        feedback: "❌ Decisión muy peligrosa. Nunca des tus datos personales completos a aplicaciones desconocidas. Esta información puede usarse para: robo de identidad, spam, publicidad no deseada, o incluso venderse a terceros. Además, pedir acceso a contactos es una bandera roja. Ningún juego necesita realmente toda esa información."
+                    },
+                    {
+                        text: "Investigar primero: buscar opiniones del juego, ver qué permisos pide y consultar con un adulto",
+                        points: 20,
+                        type: "success",
+                        feedback: "✅ ¡Decisión excelente! Eres un verdadero detective digital. Antes de dar datos personales: 1) Investiga la reputación de la app 2) Lee los permisos que solicita 3) Pregúntate: ¿realmente necesita esta información? 4) Consulta con adultos de confianza. Si algo parece sospechoso, probablemente lo es."
+                    },
+                    {
+                        text: "Dar solo el email y un nombre falso para protegerse",
+                        points: 10,
+                        type: "warning",
+                        feedback: "⚠️ Decisión intermedia. Es bueno que pienses en protegerte, pero dar datos falsos puede tener problemas: 1) Violas los términos de servicio 2) Puedes perder la cuenta si te descubren 3) Algunas apps igualmente recolectan datos de tu dispositivo. Lo mejor es simplemente no usar apps sospechosas que piden demasiada información."
+                    }
+                ],
+                lesson: "Tus datos personales son valiosos. No los regales. Aplicaciones legítimas no piden información innecesaria. Si dudas, investiga y pregunta."
+            },
+            {
+                title: "📍 Caso 5: La Ubicación en Tiempo Real",
+                scenario: "Camila va a ir de vacaciones con su familia a la playa. Está súper emocionada y quiere compartir en sus historias de Instagram: fotos de las valijas mientras las prepara, la dirección del hotel donde se hospedarán, y fotos en tiempo real desde la playa con geolocalización activada.",
+                choices: [
+                    {
+                        text: "Publicar todo en tiempo real, quiere que sus amigos vean su viaje",
+                        points: 0,
+                        type: "danger",
+                        feedback: "❌ Decisión muy peligrosa. Publicar en tiempo real que NO estás en casa es como poner un cartel de 'casa vacía, roben aquí'. La geolocalización muestra tu ubicación exacta. Además, publicar el hotel donde te hospedas permite que extraños sepan exactamente dónde encontrarte. Los ladrones y personas peligrosas usan redes sociales para identificar víctimas."
+                    },
+                    {
+                        text: "Esperar a volver a casa para publicar fotos de las vacaciones, sin ubicaciones exactas",
+                        points: 20,
+                        type: "success",
+                        feedback: "✅ ¡Decisión súper inteligente! Esta es la regla de oro para vacaciones seguras en redes sociales: Comparte DESPUÉS, no DURANTE. Así disfrutas el momento, proteges tu casa de robos, y evitas que desconocidos sepan tu ubicación en tiempo real. Puedes disfrutar tus vacaciones sin comprometer tu seguridad."
+                    },
+                    {
+                        text: "Publicar las fotos pero sin etiquetas de ubicación ni mencionar el hotel",
+                        points: 15,
+                        type: "warning",
+                        feedback: "⚠️ Mejor que publicarlo todo, pero aún riesgoso. Incluso sin etiquetas, las fotos pueden revelar ubicaciones (monumentos reconocibles, carteles en fondos). Además, sigues avisando que no estás en casa. Lo más seguro es siempre publicar DESPUÉS del viaje. La experiencia vale más que los likes inmediatos."
+                    }
+                ],
+                lesson: "Tu ubicación es información sensible. Compartir en tiempo real dónde estás (o no estás) puede ponerte en peligro a ti y a tu familia."
+            }
+        ];
+
+        let currentMissionIndex = 0;
+        let totalPoints = 0;
+        let goodDecisions = 0;
+
+        function startGame() {
+            document.querySelector('.welcome-screen').classList.remove('active');
+            document.querySelector('.mission-screen').classList.add('active');
+            showMission(0);
+        }
+
+        function showMission(index) {
+            currentMissionIndex = index;
+            const mission = missions[index];
+            
+            document.getElementById('currentMission').textContent = index + 1;
+            document.getElementById('missionNum').textContent = index + 1;
+            document.getElementById('missionTitle').textContent = mission.title;
+            document.getElementById('missionScenario').textContent = mission.scenario;
+            document.getElementById('progressBar').style.width = ((index + 1) / 5 * 100) + '%';
+
+            const choicesContainer = document.getElementById('choicesContainer');
+            choicesContainer.innerHTML = '';
+
+            mission.choices.forEach((choice, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.textContent = choice.text;
+                btn.onclick = () => selectChoice(index, i);
+                choicesContainer.appendChild(btn);
+            });
+        }
+
+        function selectChoice(missionIndex, choiceIndex) {
+            const mission = missions[missionIndex];
+            const choice = mission.choices[choiceIndex];
+
+            totalPoints += choice.points;
+            if (choice.points >= 15) {
+                goodDecisions++;
+            }
+
+            document.getElementById('totalPoints').textContent = totalPoints;
+            document.getElementById('goodDecisions').textContent = goodDecisions;
+
+            const feedbackHTML = `
+                <div class="feedback ${choice.type}">
+                    <h4>${choice.points >= 15 ? '🎯 ¡Excelente decisión!' : choice.points > 0 ? '⚠️ Puede mejorar' : '❌ Cuidado con esta decisión'}</h4>
+                    <p><strong>Ganaste ${choice.points} puntos</strong></p>
+                    <p>${choice.feedback}</p>
+                </div>
+                <div class="tips-list" style="margin-top: 20px;">
+                    <h4>💡 Lección clave:</h4>
+                    <p style="padding: 15px; color: #555; line-height: 1.6;">${mission.lesson}</p>
+                </div>
+            `;
+
+            document.getElementById('feedbackContainer').innerHTML = feedbackHTML;
+            document.querySelector('.mission-screen').classList.remove('active');
+            document.querySelector('.result-screen').classList.add('active');
+        }
+
+        function nextMission() {
+            document.querySelector('.result-screen').classList.remove('active');
+            
+            if (currentMissionIndex < missions.length - 1) {
+                document.querySelector('.mission-screen').classList.add('active');
+                showMission(currentMissionIndex + 1);
+            } else {
+                showFinalScreen();
+            }
+        }
+
+        function showFinalScreen() {
+            document.getElementById('finalPoints').textContent = totalPoints;
+            
+            let badge = '';
+            if (totalPoints >= 90) {
+                badge = '🏆 Detective Digital Maestro';
+            } else if (totalPoints >= 70) {
+                badge = '🥇 Detective Digital Experto';
+            } else if (totalPoints >= 50) {
+                badge = '🥈 Detective Digital Competente';
+            } else if (totalPoints >= 30) {
+                badge = '🥉 Detective Digital en Entrenamiento';
+            } else {
+                badge = '🔰 Detective Digital Novato';
+            }
+            
+            document.getElementById('badgeText').textContent = badge;
+            document.querySelector('.final-screen').classList.add('active');
+        }
+
+        function restartGame() {
+            currentMissionIndex = 0;
+            totalPoints = 0;
+            goodDecisions = 0;
+            
+            document.getElementById('currentMission').textContent = 1;
+            document.getElementById('totalPoints').textContent = 0;
+            document.getElementById('goodDecisions').textContent = 0;
+            
+            document.querySelector('.final-screen').classList.remove('active');
+            document.querySelector('.welcome-screen').classList.add('active');
+        }
+    </script>
+</body>
+</html
